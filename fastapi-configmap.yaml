@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fastapi-config
+  namespace: default
+data:
+  DATABASE_URL: "postgresql://postgres@localhost:5432/fastapi_db"
+  DATABASE_TYPE: "postgresql"

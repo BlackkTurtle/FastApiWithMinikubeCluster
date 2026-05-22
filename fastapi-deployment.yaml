@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fastapi-blog
+  namespace: default
+  labels:
+    app: fastapi-blog
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fastapi-blog
+  template:
+    metadata:
+      labels:
+        app: fastapi-blog
+    spec:
+      containers:
+      - name: fastapi-app
+        image: fastapi-blog:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000
+          name: http
+        - containerPort: 5432
+          name: postgres
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: fastapi-config
+              key: DATABASE_URL
+        - name: DATABASE_TYPE
+          valueFrom:
+            configMapKeyRef:
+              name: fastapi-config
+              key: DATABASE_TYPE
+        volumeMounts:
+        - name: postgres-data
+          mountPath: /var/lib/postgresql/data
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /docs
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /docs
+            port: 8000
+          initialDelaySeconds: 20
+          periodSeconds: 5
+      volumes:
+      - name: postgres-data
+        persistentVolumeClaim:
+          claimName: postgres-data-pvc
+      restartPolicy: Always
